@@ -14,7 +14,7 @@ This benchmark tests how well general-purpose models and agents handle this part
 
 ## Main results
 
-**GPT-6.3 Astra came closest to a full pass, matching 28 of 30 decisions in its best run.** Across three runs, GPT-6.3 Astra matched **81/90 (90.0%)** and GPT-6 Astra matched **71/90 (78.9%)**. None of the five models reached 30/30 in any of the 15 completed runs.
+**Five models completed three runs each. None of the 15 runs passed the full task.**
 
 | Model | Full passes |
 |---|---:|

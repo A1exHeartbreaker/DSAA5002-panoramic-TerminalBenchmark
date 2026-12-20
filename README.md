@@ -8,6 +8,8 @@ Can a general multimodal agent recover six findings across five panoramic radiog
 
 ## For the reviewer
 
+This submission contains **one [Harbor task](tasks/mathematical-sciences/statistics/panoramic-screening-q07/README.md)**. The [course checklist](docs/VALIDATION.md#course-submission-checklist) maps each required file to its location and separates local checks from course grading.
+
 Download or clone the repository, then open **[viewer.html](viewer.html)** locally. GitHub shows the HTML source in the browser. The offline page lets you switch films, toggle annotations, zoom and compare each model's answers against the reference. It loads local files only.
 
 [![Offline review page with the first radiograph, annotation overlays and model disagreements](docs/viewer-preview.png)](viewer.html)
@@ -15,6 +17,12 @@ Download or clone the repository, then open **[viewer.html](viewer.html)** local
 The [five masked images](tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/data/), [de-identified annotation records](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/annotations/README.md), [specialist code](tasks/mathematical-sciences/statistics/panoramic-screening-q07/solution/), [verifier](tasks/mathematical-sciences/statistics/panoramic-screening-q07/tests/), and [trajectory archive](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/trajectories.zip) are included. The two largest binaries each use five regular Git files. No Git LFS, model download, API key or GPU is needed for local verification.
 
 **This is an open review package.** It reveals the answers. For an independent run, give the solver only the task instructions and environment. Keep it offline and do not mount the checkout, reviewer page, tests, solution, prior runs or annotations. A previously exposed question cannot serve as a fresh blind trial.
+
+## Radiographs and annotations
+
+According to the project owner, three licensed dentists annotated a collection of **more than 3,000 panoramic radiographs**. Their affiliations were the **Faculty of Dentistry at the University of Hong Kong**, **Peking Union Medical College** and the **Xiangya School of Medicine at Central South University**.
+
+We limited the course task to **five radiographs** to fit the assignment scope and API budget. The [annotation records](docs/DATA.md) include model-assisted marks and clinician edits. They do not establish that all three dentists read every film independently.
 
 ## What the task measures
 
@@ -29,6 +37,8 @@ Each image gets a vector of six integers, ordered as caries, periapical lesion, 
 | Harbor nop | No file | 0/1 |
 
 The three general models received the same images together and answered once per trial. The table excludes six disconnected attempts. The [full results](docs/RESULTS.md) separate these trials from the earlier interactive Codex CLI runs.
+
+**Supplementary frontier comparison.** GPT-6 Astra scored 23, 23 and 25 out of 30 with Codex CLI. After repeated timeouts in our Claude Opus 5.5 testing left us without a complete Q07 answer, we used **GPT-6.3 Astra**, the latest Astra version we tested, in Claude's place for this comparison. It scored 28, 27 and 26. Neither GPT series passed a full run. The [interrupted Claude session](docs/RESULTS.md#separate-controls-and-cli-experiments) is unscored. The course still evaluates GPT-6 Astra and Claude Opus 5.5.
 
 **Why the specialist result needs caution.** The team selected images where its detector already agreed with the reference. An earlier Astra survey also informed the selection of Q07. The cohort is five films repeated across trials. This supports a focused error analysis, with no population-level clinical accuracy or general model ranking implied. See the [selection protocol](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/README.md).
 

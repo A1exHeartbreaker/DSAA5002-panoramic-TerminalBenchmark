@@ -9,7 +9,8 @@ import zipfile
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-from materialize import TASK, restore
+from check_job import common_checksum
+from materialize import ROOT, TASK, restore
 from make_demo import smoke
 
 EVIDENCE = TASK / "authoring/evidence"
@@ -29,7 +30,32 @@ def csv_rows(name):
         return list(csv.DictReader(f))
 
 
-def verify_jobs():
+def verify_controls():
+    data = json.loads((ROOT / "docs/controls.json").read_bytes())
+    records = data["records"]
+    pairs = {}
+    for package in ("historical", "split-isolated", "real-isolated", "demo-isolated"):
+        rows = [r for r in records if r["package"] == package]
+        check(len(rows) == 2, "Control pair missing: " + package)
+        digests = {}
+        for row in rows:
+            role = row["role"]
+            expected = {"oracle": 1, "nop": 0}[role]
+            detail = row["detail"]
+            check(row["check_mode"] == "separate" and row["reward"] == expected
+                  and detail["valid"] == detail["passed"] == bool(expected)
+                  and detail["correct"] == (30 if expected else None)
+                  and detail["films"] == (5 if expected else None)
+                  and [t["status"] for t in row["tests"]] == ["passed" if expected else "failed"] * 2,
+                  "Inconsistent control: " + package + "/" + role)
+            digests[role] = row["task_checksum"]
+        pairs[package] = common_checksum(digests["oracle"], digests["nop"])
+    check(len(records) == 2 * len(pairs), "Unexpected control")
+    print("4 matched Oracle/nop checksum pairs | separate verifiers")
+    return pairs["historical"]
+
+
+def verify_jobs(historical_checksum):
     verify = runpy.run_path(str(TASK / "tests/test_outputs.py"))["grade"]
     reference = json.loads((TASK / "tests/key.json").read_bytes())
     records = csv_rows("runs.csv")
@@ -42,7 +68,7 @@ def verify_jobs():
     sessions = set()
     scores = Counter()
     attempts = Counter()
-    wrong = Counter()
+    extra, missed, missed_by_image = Counter(), Counter(), Counter()
     out = EVIDENCE / "trajectories.zip"
     check(out.stat().st_size < 50_000_000, "Archive too large")
     with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(out) as z:
@@ -74,6 +100,7 @@ def verify_jobs():
             check(grade["valid"] and grade == load("verifier/reward-details.json"), "Invalid submission")
             reward = int(grade["passed"])
             trial = load("result.json")
+            check(trial["task_checksum"] == historical_checksum, "Job / control version mismatch")
             check(not trial["exception_info"] and trial["reward_valid"]
                   and trial["verifier_environment_mode"] == "separate", "Trial failed")
             check(trial["verifier_result"]["rewards"] == {"reward": reward}
@@ -87,7 +114,9 @@ def verify_jobs():
             for slot, row in json.loads(raw)["answers"].items():
                 for idx, (pred, gold) in enumerate(zip(row, reference["answers"][slot], strict=True)):
                     if pred != gold:
-                        wrong[idx] += 1
+                        extra[idx] += pred
+                        missed[idx] += gold
+                        missed_by_image[slot, idx] += gold
                         fp += pred
                         fn += gold
             check((fp, fn) == (int(r["fp"]), int(r["fn"])), "Error count mismatch")
@@ -95,7 +124,10 @@ def verify_jobs():
             attempts[r["model"]] += 1
     check(len(sessions) == 9 and list(attempts.values()) == [3, 3, 3], "Independent sessions")
     check(scores == {"deepseek-v4.1-flash": 67, "hy4": 63, "qwen3.8-max": 73}, "Aggregate mismatch")
-    check([wrong[j] for j in range(6)] == [24, 27, 1, 4, 0, 11], "Per-class results")
+    check([extra[j] for j in range(6)] == [6, 11, 0, 3, 0, 3], "Extra positives by finding")
+    check([missed[j] for j in range(6)] == [18, 16, 1, 1, 0, 8], "Missed positives by finding")
+    check(missed_by_image["B", 1] == missed_by_image["E", 1] == 8, "Periapical misses")
+    print("Extra / missed positives in task order:", [(extra[j], missed[j]) for j in range(6)])
     print("9 independent sessions | 168 files | 203/270 correct | 0/9 exact passes")
 
 
@@ -126,6 +158,6 @@ if __name__ == "__main__":
         sys.exit("Use Python 3.11 or later")
     restore()
     runpy.run_path(str(TASK / "authoring/provenance/annotations/verify_annotations.py"), run_name="__main__")
-    verify_jobs()
+    verify_jobs(verify_controls())
     check_analysis()
     smoke()

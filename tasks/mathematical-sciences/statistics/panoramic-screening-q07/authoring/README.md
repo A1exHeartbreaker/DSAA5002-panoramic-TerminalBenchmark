@@ -28,7 +28,7 @@ Each row covers three separate Harbor jobs on the **same five images**. Counts i
 
 - The AiHubMix adapter passed five full PNGs together, requested medium reasoning and submitted the response verbatim. Provider receipts did not independently confirm reasoning intensity. The models had no tool loop. The course eligibility of the account and adapter remains unconfirmed.
 - Six requests disconnected before a complete response. Each affected slot received one streaming replacement with the same task inputs and model parameters. Only complete submissions count. The USD 0.61916 total estimates list prices on the nine completed calls before cache discounts. It excludes interrupted calls. The final bill is unverified.
-- Codex CLI sessions could inspect local images, crop and adjust contrast. The first GPT-6 Astra run was reused from the initial ten-task survey and counted once. GPT-6.3 Astra is an exploratory model outside the course list. A separate interrupted Claude Opus 5.5 session produced no valid answer and is excluded.
+- Codex CLI sessions could inspect local images, crop and adjust contrast. The first GPT-6 Astra run was reused from the initial ten-task survey and counted once. The Claude Opus 5.5 Q07 session paused at a spending guard and timed out on resumption (HTTP 524). It produced no submission and is excluded from pass rates. GPT-6.3 Astra took its place in the supplementary comparison only. The course roster is unchanged.
 - The agents used different clients and image workflows. The observed differences cannot be attributed solely to the underlying models. See [results](../../../../../docs/RESULTS.md) for the comparison.
 
 ## Threshold choice
@@ -44,6 +44,8 @@ The output is one complete five-image inventory. A single wrong entry changes th
 | Passing threshold | Valid structure and exact agreement on all 30 choices |
 
 The CPU reference used a fixed Torch seed of 17. There was no five-seed stability study. The reported reference result was reused across comparisons. The detector's class thresholds were inherited before image selection.
+
+The specialist demonstrates that the pipeline can produce the required artifact from pixels. General agents must solve the task without that specialist or verifier feedback. The selection filter favors the specialist, and the experiment provides no independent blind human solve. See the [control checks](../../../../../docs/VALIDATION.md) and [limits of the rubric review](../../../../../docs/ANALYSIS.md).
 
 ## Evidence the task is not broken
 

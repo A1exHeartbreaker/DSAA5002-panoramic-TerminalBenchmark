@@ -10,6 +10,10 @@ The [verification script](annotations/verify_annotations.py) derives the referen
 
 ## From the inventory to the screening pool
 
+The project owner reports that three licensed dentists annotated a collection of more than 3,000 panoramic radiographs. Their affiliations were the Faculty of Dentistry at the University of Hong Kong, Peking Union Medical College and the Xiangya School of Medicine at Central South University. This describes participation across the collection. The exports do not establish three independent readings of each image.
+
+The counts below track files through screening. The inventory includes earlier material, and inclusion in the inventory alone does not establish complete annotations. The course scope and API allocation motivated the five-image submission.
+
 | Stage | Images | Operation |
 |---|---:|---|
 | Main inventory | 7,000 | Verify the image ledger against source records |

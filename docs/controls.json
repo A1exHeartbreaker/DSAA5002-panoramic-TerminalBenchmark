@@ -110,6 +110,60 @@
       "elapsed_seconds": 18.15
     },
     {
+      "package": "historical",
+      "role": "oracle",
+      "check_mode": "separate",
+      "reward": 1.0,
+      "detail": {
+        "valid": true,
+        "passed": true,
+        "correct": 30,
+        "films": 5,
+        "reason": "pass"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "passed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "passed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "28b027e52c4d2764182495a17ec07cc2c7712711aa2314c12fa90cda5a00fd8d",
+      "elapsed_seconds": 153.63
+    },
+    {
+      "package": "historical",
+      "role": "nop",
+      "check_mode": "separate",
+      "reward": 0.0,
+      "detail": {
+        "valid": false,
+        "passed": false,
+        "correct": null,
+        "films": null,
+        "reason": "missing artifact"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "failed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "failed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "28b027e52c4d2764182495a17ec07cc2c7712711aa2314c12fa90cda5a00fd8d",
+      "elapsed_seconds": 22.04
+    },
+    {
       "package": "split-isolated",
       "role": "oracle",
       "check_mode": "separate",
@@ -133,8 +187,8 @@
           "duration": 0
         }
       ],
-      "task_checksum": "8c0f7276e88cf1965668c813601537e3ff6eb4fda4915bf59708b0347b052a89",
-      "elapsed_seconds": 142.2
+      "task_checksum": "6c181cf8d65f77f542fa7b853c1b6632836b8834141b64a8db916e0ea674ffdf",
+      "elapsed_seconds": 100.67
     },
     {
       "package": "split-isolated",
@@ -160,8 +214,8 @@
           "duration": 0
         }
       ],
-      "task_checksum": "5cec05cbd74e3beffaef0bd2545cd63290e7971ab287581c1db34be9e215e7ac",
-      "elapsed_seconds": 26.68
+      "task_checksum": "6c181cf8d65f77f542fa7b853c1b6632836b8834141b64a8db916e0ea674ffdf",
+      "elapsed_seconds": 24.36
     }
   ]
 }

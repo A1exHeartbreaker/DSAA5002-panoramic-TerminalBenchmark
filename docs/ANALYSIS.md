@@ -24,6 +24,12 @@ The judge returned `pass` on all eight criteria for each of nine trials. These c
 
 These are automated judgments by a single external model. In particular, an automated pass on boundary fairness does not rule out clinically debatable conventions, prior assistance in annotation or a bias from selecting cases by specialist agreement. The 30-of-30 boundary is an explicit engineering rule. No hint experiment was run. This review is separate from course grading.
 
+### Corrections to the automated commentary
+
+The [DeepSeek run 1](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/hub-flash-run01-sse.json) and [HY-4 run 3](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/hub-hy-run03-sse.json) reviews discuss verifier feedback under `solution_discoverability`. In the recorded trials the agent submitted once. It received no verification feedback and had no access to the specialist. The verifier graded the saved artifact only after submission. The original judge outputs are preserved unchanged.
+
+References to a “gold standard” in those machine-generated reviews mean the frozen scoring key. The judge neither independently adjudicated the annotations nor demonstrated that a general agent could obtain 30/30 under the allowed conditions.
+
 ## Analysis cost
 
 AiHubMix reported the model as `gpt-4.1-mini-2025-04-14`. All nine calls finished normally, with 455,165 input tokens and 5,679 output tokens. At the [listed rates](https://aihubmix.com/model/gpt-4.1-mini/llms.txt) of USD 0.40 and 1.60 per million tokens respectively, these calls cost an estimated **USD 0.1911524** before cache discounts. The provider reported 48,768 cached input tokens. With the listed cached input rate of USD 0.10, the estimate is USD 0.1765220. The billing console was not reconciled. The solver costs in [RESULTS.md](RESULTS.md) are separate.

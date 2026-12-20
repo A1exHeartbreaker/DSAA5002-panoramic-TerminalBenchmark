@@ -12,11 +12,27 @@ Dentists often review large numbers of panoramic radiographs. Missing a lesion c
 
 This benchmark tests how well general-purpose models and agents handle this part of dental image interpretation. For each of five radiographs, they must decide whether each of six findings is present. A missed finding and an extra finding both count as errors. The task measures agreement with the annotated images and covers only one part of a clinical diagnosis.
 
+## Main results
+
+**GPT-6.3 Astra came closest to a full pass, matching 28 of 30 decisions in its best run.** Across three runs, GPT-6.3 Astra matched **81/90 (90.0%)** and GPT-6 Astra matched **71/90 (78.9%)**. None of the five models reached 30/30 in any of the 15 completed runs.
+
+| Model | Interface | Correct per run (out of 30) | Agreement | Full passes |
+|---|---|---|---:|---:|
+| **GPT-6.3 Astra** | Codex CLI | **28, 27, 26** | **90.0%** | 0/3 |
+| **GPT-6 Astra** | Codex CLI | **23, 23, 25** | **78.9%** | 0/3 |
+| DeepSeek V4.1 Flash | Single turn | 24, 21, 22 | 74.4% | 0/3 |
+| HY-4 | Single turn | 22, 21, 20 | 70.0% | 0/3 |
+| Qwen3.8-Max | Single turn | 24, 25, 24 | 81.1% | 0/3 |
+
+All five models saw the same five radiographs. The two GPT models used Codex CLI with medium reasoning and could crop images or adjust contrast. The other three models answered in one turn. These differences limit direct comparisons across interfaces.
+
+We ran GPT-6.3 Astra after [Claude Opus 5.5 timed out](docs/RESULTS.md#claude-opus-55). Claude returned no answer, so it has no score. The [full results](docs/RESULTS.md) cover all 15 completed runs. The [trajectory archive](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/README.md) and offline viewer cover the nine single-turn runs.
+
 ## For the reviewer
 
 This submission contains **one [Harbor task](tasks/mathematical-sciences/statistics/panoramic-dental-screening/README.md)**. The [course checklist](docs/VALIDATION.md#course-submission-checklist) maps each required file to its location and separates local checks from course grading.
 
-Download or clone the repository, then open **[viewer.html](viewer.html)** locally. GitHub shows the HTML source in the browser. The offline page lets you switch films, toggle annotations, zoom and compare each model's answers against the reference. It loads local files only.
+Download or clone the repository, then open **[viewer.html](viewer.html)** locally. GitHub shows the HTML source in the browser. The offline page lets you switch films, toggle annotations, zoom and compare the three single-turn models against the reference. It loads local files only.
 
 [![Offline review page with the first radiograph, annotation overlays and model disagreements](docs/viewer-preview.png)](viewer.html)
 
@@ -34,18 +50,6 @@ We limited the course task to **five radiographs** to fit the assignment scope a
 
 The answer uses `panoramic-dental-screening` as the `question_id`. Each image gets a vector of six integers, ordered as caries, periapical lesion, direct coronal filling, root canal treatment, implant and missing tooth. The verifier awards one point only for a valid submission matching all 30 decisions.
 
-**None of the nine completed single-turn trials passed.** The models matched 203 of 270 individual decisions. Caries and periapical lesions accounted for 51 of the 67 disagreements.
-
-| System | Correct decisions per run | Exact task passes |
-|---|---|---:|
-| DeepSeek V4.1 Flash | 24, 21, 22 | 0/3 |
-| HY-4 | 22, 21, 20 | 0/3 |
-| Qwen3.8-Max | 24, 25, 24 | 0/3 |
-
-The three general models received the same images together and answered once per trial. The table excludes six disconnected attempts. The [full results](docs/RESULTS.md) separate these trials from the earlier interactive Codex CLI runs.
-
-**Supplementary frontier comparison.** GPT-6 Astra scored 23, 23 and 25 out of 30 with Codex CLI. After repeated timeouts in our Claude Opus 5.5 testing left us without a complete answer, we used **GPT-6.3 Astra**, the latest Astra version we tested, in Claude's place for this comparison. It scored 28, 27 and 26. Neither GPT series passed a full run. The [interrupted Claude session](docs/RESULTS.md#separate-controls-and-cli-experiments) is unscored. The course still evaluates GPT-6 Astra and Claude Opus 5.5.
-
 ## Reproduce the checks
 
 **Harbor controls.** The OralXrays-9-G CPU oracle matched all 30 decisions and received reward 1. The nop agent submitted no file and received reward 0. These [checks](docs/VALIDATION.md) verify the scoring pipeline. All runs use the same five films, so the results cannot establish clinical accuracy on new patients.
@@ -56,7 +60,7 @@ From the repository root, use Python 3.11 or newer. This first command uses only
 python -B tools/review.py
 ```
 
-It verifies the 37 historical task files, both split binaries, five PNGs, all 96 annotation records, 30 derived labels and 168 archive members. It regrades the nine actual submissions, then checks 30 one-bit errors on an independent synthetic fixture.
+It verifies the 37 historical task files, both split binaries, five PNGs, all 96 annotation records, 30 derived labels and 168 archive members. It regrades the nine archived single-turn submissions, then checks 30 one-bit errors on an independent synthetic fixture.
 
 To run the **real CPU oracle and nop**, use a Linux x86-64 host or WSL2 with Docker Compose, Harbor 0.27.0 and Python 3.12. The pinned base image must be available locally or reachable for the first build. The local adapter checks that both runtime containers have no network access. Use a fresh output directory on each run.
 

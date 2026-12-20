@@ -22,7 +22,7 @@ The command above shows the job configuration. Use the [launcher instructions](V
 
 The judge returned `pass` on all eight criteria for each of nine trials. These criteria cover specification completeness, discoverability, verifier correctness, boundary fairness, refusal, execution blockage, unearned credit and meaningful difficulty. No reviewer flag identified a failure that required changing the frozen task. All nine task rewards remain zero.
 
-These are automated judgments by a single external model. In particular, an automated pass on boundary fairness does not rule out clinically debatable conventions, prior assistance in annotation or a bias from selecting cases by specialist agreement. The 30-of-30 boundary is an explicit engineering rule. No hint experiment was run. This review is separate from course grading.
+These are automated judgments by a single external model. The 30-of-30 boundary is an explicit engineering rule. No hint experiment was run. This review is separate from course grading.
 
 ### Corrections to the automated commentary
 

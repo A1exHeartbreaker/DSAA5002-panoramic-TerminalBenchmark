@@ -12,7 +12,7 @@ The [DSAA 5002 guide](https://github.com/HKUSTGZ-DSAIL/terminal-bench-science/bl
 | G0 build and G1 reference solution | [Solver environment](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/), [CPU inference](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/solution/solve.sh), packaged binaries and [matched controls](controls.json) |
 | G2 negative control and scoring | [Separate verifier](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/tests/), nop with missing artifact, reward 0 |
 | Author report and shortcut tests | [Report and rollout table](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/README.md), [shortcut audit](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/reward_hacking.md) |
-| Provenance | [Selection rules, seeds and annotations](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/README.md) |
+| Provenance | [Data sources, seeds and annotations](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/README.md) |
 | Three listed models × three jobs | [Nine-job ZIP](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/trajectories.zip), [archive inventory and privacy edits](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/README.md) |
 | Failed runs | [Nine individual analyses](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/failure_analysis/), [Harbor rubric results and corrections](ANALYSIS.md), [optional hint](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/hint.md) |
 

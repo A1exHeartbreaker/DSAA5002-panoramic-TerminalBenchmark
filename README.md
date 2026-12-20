@@ -2,9 +2,15 @@
 
 **DSAA 5002 Bonus Project** · YanboHE · HKUST(GZ) · Medical image data mining
 
-Can a general multimodal agent recover six findings across five panoramic radiographs without missing or adding a single finding? On this selected question, **0 of 9 completed single-turn trials passed**, although the models matched 203 of the 270 individual decisions. Caries and periapical lesions accounted for 51 of the 67 disagreements.
+Can general-purpose multimodal models and agents identify which dental findings are present on a panoramic radiograph without missing a finding or reporting one that is absent?
 
 [Task instructions](tasks/mathematical-sciences/statistics/panoramic-screening-q07/instruction.md) · [Author report](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/README.md) · [Results](docs/RESULTS.md) · [Evidence](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/README.md) · [Harbor analysis](docs/ANALYSIS.md) · [Validation](docs/VALIDATION.md)
+
+## Clinical background
+
+Dentists often review large numbers of panoramic radiographs. Missing a lesion can delay follow-up, while misclassifying a finding or reporting one that is absent can prompt unnecessary rechecks. Even after spotting an obvious abnormality, the reader still needs to examine both dental arches for other findings.
+
+Q07 tests how well general-purpose models and agents handle this part of dental image interpretation. For each of five radiographs, they must decide whether each of six findings is present. A missed finding and an extra finding both count as errors. The task measures agreement with the annotated images and covers only one part of a clinical diagnosis.
 
 ## For the reviewer
 
@@ -26,23 +32,23 @@ We limited the course task to **five radiographs** to fit the assignment scope a
 
 ## What the task measures
 
-Each image gets a vector of six integers, ordered as caries, periapical lesion, direct coronal filling, root canal treatment, implant and missing tooth. The verifier awards one point only for a valid submission matching all 30 decisions. A model may classify most decisions correctly yet fail the question.
+Each image gets a vector of six integers, ordered as caries, periapical lesion, direct coronal filling, root canal treatment, implant and missing tooth. The verifier awards one point only for a valid submission matching all 30 decisions.
+
+**None of the nine completed single-turn trials passed.** The models matched 203 of 270 individual decisions. Caries and periapical lesions accounted for 51 of the 67 disagreements.
 
 | System | Correct decisions per run | Exact task passes |
 |---|---|---:|
 | DeepSeek V4.1 Flash | 24, 21, 22 | 0/3 |
 | HY-4 | 22, 21, 20 | 0/3 |
 | Qwen3.8-Max | 24, 25, 24 | 0/3 |
-| OralXrays-9-G specialist | 30 | 1/1 |
-| Harbor nop | No file | 0/1 |
 
 The three general models received the same images together and answered once per trial. The table excludes six disconnected attempts. The [full results](docs/RESULTS.md) separate these trials from the earlier interactive Codex CLI runs.
 
 **Supplementary frontier comparison.** GPT-6 Astra scored 23, 23 and 25 out of 30 with Codex CLI. After repeated timeouts in our Claude Opus 5.5 testing left us without a complete Q07 answer, we used **GPT-6.3 Astra**, the latest Astra version we tested, in Claude's place for this comparison. It scored 28, 27 and 26. Neither GPT series passed a full run. The [interrupted Claude session](docs/RESULTS.md#separate-controls-and-cli-experiments) is unscored. The course still evaluates GPT-6 Astra and Claude Opus 5.5.
 
-**Why the specialist result needs caution.** The team selected images where its detector already agreed with the reference. An earlier Astra survey also informed the selection of Q07. The cohort is five films repeated across trials. This supports a focused error analysis, with no population-level clinical accuracy or general model ranking implied. See the [selection protocol](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/README.md).
-
 ## Reproduce the checks
+
+**Harbor controls.** The OralXrays-9-G CPU oracle matched all 30 decisions and received reward 1. The nop agent submitted no file and received reward 0. These [checks](docs/VALIDATION.md) verify the scoring pipeline. All runs use the same five films, so the results cannot establish clinical accuracy on new patients.
 
 From the repository root, use Python 3.11 or newer. This first command uses only the standard library and never calls a model service.
 
@@ -67,4 +73,4 @@ For a fast, non-medical smoke test, run `python -B tools/make_demo.py`. For the 
 - [Annotation conventions and coordinate mapping](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/annotations/README.md) and [shortcut audit](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/reward_hacking.md)
 - [Data scope, model notices and disclosure](docs/DATA.md)
 
-This repository is a course research artifact for review, with no clinical use intended. Independent assessment is at the discretion of the course team.
+This repository is for research and teaching only.

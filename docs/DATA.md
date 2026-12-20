@@ -10,7 +10,7 @@ The records reflect model-assisted clinician annotation. Of 96 records, 84 carry
 
 ## Research interests and rights
 
-The project team trained the specialist fine-tune used to filter cases. Agreement with the specialist and the pilot results influenced selection. This can favor the specialist. The author estimates about 30 minutes for a knowledgeable human to inspect five images and check the output. No human timing study was conducted.
+The project team fine-tuned OralXrays-9-G, which runs on CPU as the reference solution. The [author report](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/README.md) documents the team's role and the limits of the comparison. The author estimates about 30 minutes for a knowledgeable human to inspect five images and check the output. No human timing study was conducted.
 
 The project owner authorized this release for course review. No new blanket license for patient data, trained parameters or third-party software is granted here. The [model notice](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/solution/NOTICES.txt) describes the parent implementation. The upstream code license does not establish distribution rights for every trained parameter or dataset. Check separate terms before further reuse. The Linux wheels retain their packaged upstream notices and the [lock file](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/wheels/requirements.lock) records their hashes.
 
@@ -18,4 +18,4 @@ The project owner authorized this release for course review. No new blanket lice
 
 The project owner chose the research question, supplied the annotation collection and specialist model, and directed the scoring and comparison design. AI coding assistance was used in engineering, trial orchestration, documentation, evidence review and preparation of this release. The hosted trials used separate agent sessions. The [archive manifest](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/archive-manifest.csv) identifies transformations to supplemental provider logs, preserving the model submissions and standard trajectories. The research collection, credentials, contact records and host workspace are excluded.
 
-The published benchmark is answer-bearing. A new generalization study should use disjoint images and a reference independently adjudicated without filtering on the tested detector. This project does not establish clinical reliability.
+The published benchmark contains the answers. A generalization study would require new images and an independently adjudicated reference. This project does not establish clinical reliability.

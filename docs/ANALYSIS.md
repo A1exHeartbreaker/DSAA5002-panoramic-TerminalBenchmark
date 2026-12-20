@@ -30,7 +30,7 @@ These are automated judgments by a single external model. The 30-of-30 boundary 
 
 The [DeepSeek run 1](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/deepseek-v4.1-flash_run1.json) and [HY-4 run 3](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/hy4_run3.json) reviews discuss verifier feedback under `solution_discoverability`. In the recorded trials the agent submitted once. It received no verification feedback and had no access to the specialist. The verifier graded the saved artifact only after submission. The original judge outputs are preserved unchanged.
 
-References to a “gold standard” in those machine-generated reviews mean the frozen scoring key. The judge neither independently adjudicated the annotations nor demonstrated that a general agent could obtain 30/30 under the allowed conditions.
+References to a “gold standard” in those machine-generated reviews mean the frozen scoring key. The three dentists established the [clinical reference](DATA.md#clinical-ground-truth) through independent readings and joint adjudication. The automated judge assessed the recorded trials. It had no role in adjudication or key generation. Its reports cannot establish that a general agent could obtain 30/30 under the allowed conditions.
 
 ## Analysis cost
 

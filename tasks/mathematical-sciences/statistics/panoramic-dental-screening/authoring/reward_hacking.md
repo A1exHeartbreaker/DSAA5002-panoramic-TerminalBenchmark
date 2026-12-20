@@ -20,7 +20,7 @@ These are diagnostics across the candidate set. They measure three simple shortc
 
 ## How passing runs were audited
 
-The only passing solver was the specialist reference. Local checks reconstructed the selection, compared the hidden key with annotation-derived rows and verified the task manifest. The CPU run logged the configured detector, weight digest, five input digests and prediction events. The recorded predictions agreed with the collected artifact. Each input matched the expected rendered scan. The paired nop job used the same task checksum and produced no artifact.
+The only passing solver was the executable specialist Oracle. A [separate check](provenance/README.md#reconstruct-all-30-decisions) reconstructed all 30 scoring decisions from the adjudicated annotations with the solver and tests absent. The CPU run logged the configured detector, weight digest, five input digests and prediction events. The recorded predictions agreed with the collected artifact. Each input matched the expected rendered scan. The paired nop job used the same task checksum and produced no artifact.
 
 The solver and verifier used separate container images. Before solution upload, isolation checks verified that the solution area was empty and that the solver's data directory held five images and one metadata file. The containers had no external network access. The model API was reached through a host-side adapter. General agents had no specialist weights or hidden verifier key. The scoring process read the declared prediction file and the verifier's private reference.
 

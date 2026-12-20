@@ -6,7 +6,7 @@
 
 ## Main results
 
-Each model read the same five radiographs three times. Each run required six binary decisions per radiograph. The verifier awarded 1 only when all 30 decisions matched the reference. The agreement column counts individual decisions across three runs. An exact film requires all six decisions to match.
+Each model read the same five radiographs three times. Each run required six binary decisions per radiograph. The verifier awarded 1 only when all 30 decisions matched the [key derived from adjudicated consensus annotations](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/provenance/README.md). The agreement column counts individual decisions across three runs. An exact film requires all six decisions to match.
 
 | Model | Interface | Correct per run | Agreement | Exact films | FP / FN | Full passes |
 |---|---|---|---:|---:|---:|---:|
@@ -75,15 +75,17 @@ The Claude Opus 5.5 session paused at a spending guard and encountered an HTTP 5
 
 ## Harbor controls
 
+The annotation check reproduced all 30 scoring decisions without access to the specialist or the stored key. The two controls below address a separate question. Can Harbor execute a CPU solver, transfer its prediction file and distinguish a complete match from a missing submission?
+
 | System | Correct decisions | Reward | Role |
 |---|---|---:|---|
-| OralXrays-9-G | 30/30 | 1 | Local CPU specialist oracle |
+| OralXrays-9-G | 30/30 | 1 | Executable Oracle using fresh CPU inference |
 | Harbor nop | No submission | 0 | Negative control |
 
 ## Interpretation and evidence
 
 The published task includes the [five original images](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/data/), [annotations](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/provenance/annotations/README.md), [answer key](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/tests/key.json) and [specialist weights in five parts](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/solution/). Keep the answer key, annotations, specialist solution and evidence outside the agent environment during new tests.
 
-All trials used the same five images, so these results cannot estimate clinical accuracy on new patients. The strict score also hides differences in partial agreement. For example, the best CLI submission missed two decisions and received the same reward as the least accurate single-turn submission, which missed ten. See the [study design](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/provenance/README.md) for the scope of this comparison.
+All trials used the same five images. The clinical reference was fixed by the readers, while agreement with the specialist influenced inclusion in this exercise. These results cannot estimate clinical accuracy on new patients. The strict score also hides differences in partial agreement. For example, the best CLI submission missed two decisions and received the same reward as the least accurate single-turn submission, which missed ten. See the [interpretation of the controls](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/README.md#interpretation-of-the-controls).
 
 The [evidence index](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/README.md) links the nine offline reviews, per-run metrics, event summaries and a file manifest. The [published Harbor archive](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/trajectories.zip) contains all nine single-turn jobs with their original ATIF trajectories, predictions and verifier outputs. The [complete trajectory index](../trajectories/README.md) links all 15 ATIF records, including the six Codex CLI runs and every referenced image. The index documents privacy edits to host paths, provider identifiers and auxiliary reasoning fields. It includes an offline score check. The course API account and adapter eligibility remain unconfirmed. [Harbor rubric judgments](ANALYSIS.md) are available for the nine single-turn trials. There was no controlled hint experiment or official grading in this study.

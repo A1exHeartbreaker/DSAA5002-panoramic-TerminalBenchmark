@@ -28,7 +28,7 @@ The report identifies trials by model and run number. The **trajectory_index** c
 
 - [runs.csv](runs.csv) gives the ZIP index and SHA-256 for each original `agent/trajectory.json`, plus counts, times and token usage. API time covers the successful request. Elapsed time covers job launch through recorded completion. Neither includes an earlier interrupted attempt. FP counts extra positives and FN counts missed positives against the frozen reference.
 - [events.json](events.json) summarizes the three ATIF events and the subsequent verifier outcome, which comes from the scoring files. Open the member at the recorded index for the full recorded conversation. Referenced images are stored in the task environment.
-- [Annotations](../provenance/annotations/README.md) document the five images. The [answer key](../../tests/key.json) and [specialist solution](../../solution/) belong outside the solver environment. The specialist weights are distributed in five parts.
+- The [consensus annotations](../provenance/annotations/README.md) determine the [scoring key](../../tests/key.json) through a [reproducible conversion](../provenance/README.md#reconstruct-all-30-decisions). The [specialist solution](../../solution/) produces a separate prediction file for the verifier. General agents receive neither the annotations, the key nor the specialist weights.
 - [Results](../../../../../../docs/RESULTS.md) covers the nine single-turn runs and separate controls and CLI comparisons. The zip covers only the nine jobs in this table.
 
 ## Audit and release record

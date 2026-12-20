@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 import httpx
 from harbor.agents.base import BaseAgent
+from tools.materialize import historical_path
 
 MODEL = "gpt-4.1-mini"
 BASE = "https://aihubmix.com/v1"
@@ -21,7 +22,7 @@ def require(condition, message):
 class Review(BaseAgent):
     @staticmethod
     def name():
-        return "q07-rubric-review"
+        return "screening-rubric-review"
 
     def version(self):
         return "1.0"
@@ -31,7 +32,7 @@ class Review(BaseAgent):
 
     async def run(self, instruction, environment, context):
         require(self.model_name in (MODEL, "openai/" + MODEL), "Unexpected model")
-        key = os.pread(int(os.environ["Q07_JUDGE_FD"]), 256, 0).decode("ascii").strip()
+        key = os.pread(int(os.environ["SCREENING_JUDGE_FD"]), 256, 0).decode("ascii").strip()
         require(key and "/app/task" in instruction, "Missing analysis task")
         # Only the relevant task and trial files. Prior opinions and model-private
         # reasoning fields are excluded. No requests for arbitrary paths.
@@ -55,7 +56,7 @@ PY"""
         bundle = json.loads(r.stdout)
         trial = json.loads(bundle["trial/result.json"])
         trial_id = trial["trial_name"]
-        output = Path(os.environ["Q07_REVIEW_ROOT"])
+        output = Path(os.environ["SCREENING_REVIEW_ROOT"])
         index = json.loads((output / "slots.json").read_bytes())
         require(trial_id in index and len(index) == 9, "Not one of the nine selected trials")
         slot = output / "requests" / index[trial_id]
@@ -73,7 +74,7 @@ PY"""
         parts = [{"type": "text", "text": prompt}]
         case = json.loads(bundle["task/environment/data/case.json"])
         for s in "ABCDE":
-            data = (output / "tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/data" / (s + ".png")).read_bytes()
+            data = (output / historical_path() / "environment/data" / (s + ".png")).read_bytes()
             require(hashlib.sha256(data).hexdigest() == case["images"][s]["sha256"], "Image mismatch")
             parts += [{"type": "text", "text": s + ".png"},
                       {"type": "image_url", "image_url": {"url": "data:image/png;base64," +

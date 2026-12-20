@@ -1,8 +1,10 @@
 # Harbor trial analysis
 
-[Combined Harbor report](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/analysis.json) · [Per-trial reports](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/) · [Usage and digests](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/receipts.json)
+[Combined Harbor report](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/analysis.json) · [Per-trial reports](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/) · [Usage and digests](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/receipts.json)
 
 **Nine valid analysis reports. Nine failed solver submissions.** The two outcomes measure different things. The Harbor analysis verifier checks whether the judge supplied a summary and a valid decision for every named criterion. It never changes a solver's reward.
+
+The linked JSON reports identify each trial by model and run number. The [reproduction archive](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/reproduction.zip) preserves the original files and identifiers. The offline checker compares each report with the original, including every rubric decision and explanation.
 
 ## Procedure
 
@@ -12,7 +14,7 @@ The [launcher](../tools/run_analysis.py) collected the nine released trial direc
 
 ```bash
 harbor analyze -r trial-analysis.toml -a tools.harbor_judge:Review \
-  -m openai/gpt-4.1-mini -n 3 -k 1 --job-name q07-rubric \
+  -m openai/gpt-4.1-mini -n 3 -k 1 --job-name screening-rubric \
   --jobs-dir <output-directory> --quiet <collected-trials>
 ```
 
@@ -26,7 +28,7 @@ These are automated judgments by a single external model. The 30-of-30 boundary 
 
 ### Corrections to the automated commentary
 
-The [DeepSeek run 1](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/hub-flash-run01-sse.json) and [HY-4 run 3](../tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/analysis/hub-hy-run03-sse.json) reviews discuss verifier feedback under `solution_discoverability`. In the recorded trials the agent submitted once. It received no verification feedback and had no access to the specialist. The verifier graded the saved artifact only after submission. The original judge outputs are preserved unchanged.
+The [DeepSeek run 1](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/deepseek-v4.1-flash_run1.json) and [HY-4 run 3](../tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/analysis/hy4_run3.json) reviews discuss verifier feedback under `solution_discoverability`. In the recorded trials the agent submitted once. It received no verification feedback and had no access to the specialist. The verifier graded the saved artifact only after submission. The original judge outputs are preserved unchanged.
 
 References to a “gold standard” in those machine-generated reviews mean the frozen scoring key. The judge neither independently adjudicated the annotations nor demonstrated that a general agent could obtain 30/30 under the allowed conditions.
 

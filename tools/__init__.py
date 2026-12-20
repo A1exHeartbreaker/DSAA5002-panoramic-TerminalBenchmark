@@ -1,1 +1,1 @@
-"""Q07 local review utilities."""
+"""Panoramic dental screening review utilities."""

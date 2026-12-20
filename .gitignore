@@ -1,12 +1,12 @@
 # Private assets belong outside this repository.
 *.png
 !/docs/viewer-preview.png
-!/tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/data/*.png
+!/tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/data/*.png
 *.jpg
 *.jpeg
 *.dcm
 *.whl
-!/tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/wheels/*.whl
+!/tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/wheels/*.whl
 *.npz
 *.pt
 *.pth
@@ -15,7 +15,8 @@
 *.db
 *.sqlite*
 *.zip
-!/tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/trajectories.zip
+!/tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/reproduction.zip
+!/tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/trajectories.zip
 *.tar*
 *.7z
 *.part
@@ -27,9 +28,9 @@
 *.jsonl
 .env*
 **/data/
-!/tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/data/
+!/tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/data/
 **/tests/key.json
-!/tasks/mathematical-sciences/statistics/panoramic-screening-q07/tests/key.json
+!/tasks/mathematical-sciences/statistics/panoramic-dental-screening/tests/key.json
 **/predictions.json
 **/jobs/
 **/runs/

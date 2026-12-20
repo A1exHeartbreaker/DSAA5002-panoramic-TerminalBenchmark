@@ -3,7 +3,7 @@
 set -euo pipefail
 source_repo=$(realpath "$1")
 dest=$(realpath -m "$2")
-T=tasks/mathematical-sciences/statistics/panoramic-screening-q07
+T=tasks/mathematical-sciences/statistics/panoramic-dental-screening
 test -f "$T/task.toml"
 test -f "$source_repo/ci_checks/check-task-fields.sh"
 test ! -e "$dest"

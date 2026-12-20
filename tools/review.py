@@ -10,8 +10,8 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 
 from check_job import common_checksum
-from materialize import ROOT, TASK, restore
-from make_demo import smoke
+from materialize import ROOT, TASK, SNAPSHOT, historical_manifest, restore
+from synthetic_control import verify_synthetic_control
 
 EVIDENCE = TASK / "authoring/evidence"
 
@@ -34,7 +34,7 @@ def verify_controls():
     data = json.loads((ROOT / "docs/controls.json").read_bytes())
     records = data["records"]
     pairs = {}
-    for package in ("historical", "split-isolated", "real-isolated", "demo-isolated"):
+    for package in ("historical", "published-task", "unsplit-reference", "synthetic-control"):
         rows = [r for r in records if r["package"] == package]
         check(len(rows) == 2, "Control pair missing: " + package)
         digests = {}
@@ -57,9 +57,18 @@ def verify_controls():
 
 def verify_jobs(historical_checksum):
     verify = runpy.run_path(str(TASK / "tests/test_outputs.py"))["grade"]
-    reference = json.loads((TASK / "tests/key.json").read_bytes())
+    texts = historical_manifest()["original_text"]
+    reference = json.loads(texts["tests/key.json"])
+    published = json.loads((TASK / "tests/key.json").read_bytes())
+    case = json.loads(texts["environment/data/case.json"])
+    check(case["question_id"] == reference["question_id"], "Archived identifiers disagree")
+    check(dict(case, question_id=TASK.name) == json.loads((TASK / "environment/data/case.json").read_bytes()),
+          "Image or label manifest changed")
+    check(dict(reference, question_id=TASK.name) == published, "Published answer key drift")
+    check('Set "question_id" to "' + TASK.name + '"' in (TASK / "instruction.md").read_text("utf-8"),
+          "Wrong submission instructions")
     records = csv_rows("runs.csv")
-    manifest = {row["member"]: row for row in csv_rows("archive-manifest.csv")}
+    manifest = csv_rows("archive-manifest.csv")
     names = {row["job"] for row in records}
     check(len(names) == len(records) == 9, "Expected nine distinct jobs")
     task_data = TASK / "environment/data"
@@ -72,15 +81,21 @@ def verify_jobs(historical_checksum):
     out = EVIDENCE / "trajectories.zip"
     check(out.stat().st_size < 50_000_000, "Archive too large")
     with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(out) as z:
-        check(len(z.namelist()) == len(manifest) == 168 and set(z.namelist()) == set(manifest),
-              "File inventory mismatch")
-        check({p.split("/")[0] for p in manifest} == names, "Unexpected job")
-        for p, item in manifest.items():
+        files = z.namelist()
+        check(len(set(files)) == len(files) == len(manifest) == 168, "File inventory mismatch")
+        for position, (p, item) in enumerate(zip(files, manifest, strict=True), 1):
+            check(item["index"] == str(position) and item["file"] == PurePosixPath(p).name, "Manifest order")
             check(".." not in PurePosixPath(p).parts and "\\" not in p, "Unsafe member")
             check(sha(z.read(p)) == item["release_sha256"], "Archive drift: " + p)
+        archived_trials = {}
         for r in records:
             job = r["job"]
-            trace, = [k for k in manifest if k.startswith(job + "/") and k.endswith("/agent/trajectory.json")]
+            check(job == r["model"] + "_run" + r["run"], "Model and run labels")
+            position = int(r["trajectory_index"])
+            check(1 <= position <= len(files), "Invalid trajectory index")
+            trace = files[position - 1]
+            check(trace.endswith("/agent/trajectory.json"), "Incorrect trajectory entry")
+            archived_trials[job] = tuple(trace.split("/")[:2])
             prefix = trace.removesuffix("agent/trajectory.json")
             read = lambda name: z.read(prefix + name)
             load = lambda name: json.loads(read(name))
@@ -98,6 +113,13 @@ def verify_jobs(historical_checksum):
             prediction.write_bytes(raw)
             grade = verify(prediction, reference)
             check(grade["valid"] and grade == load("verifier/reward-details.json"), "Invalid submission")
+            payload = json.loads(raw)
+            check(payload["question_id"] == reference["question_id"], "Unexpected historical identifier")
+            # Exercise the published protocol on an separate temporary copy.
+            current = Path(tmp) / "current.json"
+            current.write_bytes(json.dumps(dict(payload, question_id=TASK.name)).encode("utf-8"))
+            check(verify(current, published) == grade, "Scoring changed after renaming")
+            check(not verify(prediction, published)["valid"], "Stale submission accepted")
             reward = int(grade["passed"])
             trial = load("result.json")
             check(trial["task_checksum"] == historical_checksum, "Job / control version mismatch")
@@ -129,9 +151,10 @@ def verify_jobs(historical_checksum):
     check(missed_by_image["B", 1] == missed_by_image["E", 1] == 8, "Periapical misses")
     print("Extra / missed positives in task order:", [(extra[j], missed[j]) for j in range(6)])
     print("9 independent sessions | 168 files | 203/270 correct | 0/9 exact passes")
+    return archived_trials
 
 
-def check_analysis():
+def check_analysis(archived_trials):
     data = EVIDENCE / "analysis"
     reports = json.loads((data / "analysis.json").read_bytes())["results"]
     bills = json.loads((data / "receipts.json").read_bytes())["reports"]
@@ -140,6 +163,15 @@ def check_analysis():
     criteria = {"specification_completeness", "solution_discoverability",
                 "verifier_correctness", "boundary_fairness", "policy_refusal",
                 "execution_blocked", "unearned_credit", "meaningful_difficulty"}
+    with zipfile.ZipFile(SNAPSHOT) as original:
+        for r in bills:
+            job, trial = archived_trials[r["job"]]
+            source = original.read("analysis/" + job + ".json")
+            archived = json.loads(source)
+            check(archived["trial_name"] == trial and r["job"] == r["trial"], "Review association")
+            check(sha(source) == r["archived_report_sha256"], "Archived report digest")
+            current = json.loads((data / (r["job"] + ".json")).read_bytes())
+            check(current == dict(archived, trial_name=r["trial"]), "Original judge output changed")
     for r in bills:
         combined, = [x for x in reports if x["trial_name"] == r["trial"]]
         raw = (data / (r["job"] + ".json")).read_bytes()
@@ -158,6 +190,5 @@ if __name__ == "__main__":
         sys.exit("Use Python 3.11 or later")
     restore()
     runpy.run_path(str(TASK / "authoring/provenance/annotations/verify_annotations.py"), run_name="__main__")
-    verify_jobs(verify_controls())
-    check_analysis()
-    smoke()
+    check_analysis(verify_jobs(verify_controls()))
+    verify_synthetic_control()

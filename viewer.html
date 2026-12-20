@@ -64,7 +64,10 @@ aside{padding:17px}aside .line{gap:7px}select{font-size:13px;width:100%;margin:1
 #caption{min-height:44px;font-size:13px;color:var(--muted);margin-top:10px}
 #matrix{padding:13px 0 0;border-top:1px solid var(--line);margin-top:8px}
 #matrix .bits{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(0,1fr));font:12px/1.9 Consolas,monospace;gap:5px;align-items:center}
-#matrix .bits span{white-space:nowrap;text-align:center}#matrix .bits span:first-child{text-align:left;white-space:normal;font-family:"Segoe UI",system-ui,sans-serif}
+#matrix .bits>*{white-space:nowrap;text-align:center}#matrix .bits span:first-child{text-align:left;white-space:normal;font-family:"Segoe UI",system-ui,sans-serif;line-height:1.25}
+#matrix .mode{font-size:11px;color:var(--muted);letter-spacing:.055em;text-transform:uppercase;margin:8px 0 4px;padding-top:6px;border-top:1px solid var(--line)}
+#matrix a{display:block;padding:2px 0;color:var(--fg);text-decoration:underline;text-decoration-color:#56737c;text-underline-offset:3px;border-radius:4px}
+#matrix a:is(:hover,:focus-visible){background:#193934;text-decoration-color:var(--mint);color:var(--mint)}
 .bad{color:var(--warm);background:#563b24;border-radius:2px}
 #matrix b{font-weight:500;padding:0 1px}
 #matrix p{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -118,12 +121,7 @@ a{color:var(--mint);text-underline-offset:3px;white-space:nowrap}
 </section>
 <aside class="panel">
 <div class="line"><h2>Model comparison</h2><button id="clear">All findings</button></div>
-<select id="model" aria-label="Filter mismatches by model">
-<option value="-1">All models · 9 runs</option>
-<option value="0">DeepSeek V4.1 Flash · 3 runs</option>
-<option value="1">HY-4 · 3 runs</option>
-<option value="2">Qwen3.8-Max · 3 runs</option>
-</select>
+<select id="model" aria-label="Filter runs by interface or model"></select>
 <div class="col"><span>Finding</span><span>Reference</span><span>Errors</span></div>
 <div id="rows"></div>
 <p id="caption" aria-live="polite"></p>
@@ -132,8 +130,9 @@ a{color:var(--mint);text-underline-offset:3px;white-space:nowrap}
 </div>
 <footer class="notes">
 <div><p><strong>Viewing controls.</strong> Select a finding to isolate its boxes. Use the arrow keys to switch films and the space bar to toggle overlays. Dashed outlines mark unscored annotations.</p>
-<p id="record"></p><p><a id="source" href="#">Annotations (JSON)</a> &nbsp;·&nbsp; <a id="png" href="#">Masked image (PNG)</a> &nbsp;·&nbsp; <a href="tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/runs.csv">Trial results (CSV)</a></p></div>
+<p id="record"></p><p><a id="source" href="#">Annotations (JSON)</a> &nbsp;·&nbsp; <a id="png" href="#">Masked image (PNG)</a> &nbsp;·&nbsp; <a href="trajectories/README.md">All 15 trajectories</a> &nbsp;·&nbsp; <a href="tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/runs.csv">Single-turn results (CSV)</a></p></div>
 <div><p><strong>Reference labels.</strong> A matching box indicates presence (1). The benchmark assumes complete annotation for each scored finding, so it treats the absence of a box as absence of the finding (0). Source flags describe how annotations originated. They do not establish the extent of clinical review.</p>
+<p><strong>Model access.</strong> The two GPT models used Codex CLI to inspect and process the images. The three single-turn models received all five images together and answered without tools. These differences limit direct comparisons.</p>
 <p>Results apply only to these five films. See the <a href="tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/provenance/README.md">study design</a> for details. This viewer is for research and teaching. Do not use it for clinical diagnosis.</p></div>
 </footer>
 <noscript>Enable JavaScript to inspect the local images and annotations.</noscript>
@@ -146,15 +145,32 @@ const root="tasks/mathematical-sciences/statistics/panoramic-dental-screening/";
 const png=s=>root+"environment/data/"+s+".png";
 const names=["Caries","Periapical lesion","Direct coronal filling","Root canal treatment","Implant","Missing tooth"];
 const colors=["#ff809b","#ffd35e","#67e1ff","#c09bff","#65ffb3","#ff985f"];
-const models=["DeepSeek V4.1 Flash","HY-4","Qwen3.8-Max"];
+const modelNames={"deepseek-v4.1-flash":"DeepSeek V4.1 Flash",hy4:"HY-4","qwen3.8-max":"Qwen3.8-Max","gpt-6-astra":"GPT-6 Astra","gpt-6.3-astra":"GPT-6.3 Astra"};
 const slots="ABCDE";
 const scan=$("scan"), image=$("image"), group=$("shapes");
 if(!window.PanoramicDentalScreening){$("failure").hidden=false;$("failure").textContent="Missing data. Keep viewer.html beside the tools and tasks folders.";throw Error("Missing viewer data")}
-const {films,labels}=window.PanoramicDentalScreening;
+const {films,labels,models,toolCalls}=window.PanoramicDentalScreening;
+const comparison=$("model");
+const modes=[["codex","Codex CLI · tools available"],["single","Single turn · no tools"]];
+const trials=toolCalls.map((calls,id)=>{
+ const model=Math.floor(id/3),slug=models[model],run=id%3+1;
+ const matches=Array.from(slots,s=>films[s].predictions[id].filter((v,i)=>v===films[s].reference[i]).length);
+ return {id,model,run,calls,mode:calls?"codex":"single",name:modelNames[slug],
+         correct:matches.reduce((n,k)=>n+k,0),exact:matches.filter(n=>n===6).length,
+         href:"trajectories/"+slug+"/"+String(run).padStart(2,"0")+"/agent/trajectory.json"};
+});
+comparison.add(new Option("All models · "+trials.length+" runs","-1"));
+for(const [mode,label] of modes){
+ const set=trials.filter(t=>t.mode===mode),group=document.createElement("optgroup");
+ group.label=label;
+ group.append(new Option("All "+(mode==="codex"?"Codex CLI":"single-turn")+" runs · "+set.length,mode));
+ for(const t of set.filter(t=>t.run===1))group.append(new Option(t.name+" · 3 runs",String(t.model)));
+ comparison.append(group);
+}
 let slot="A",focus=-1,overlay=true,scale=1,x=0,y=0,drag=null;
 const film=()=>films[slot];
 const titleOf=s=>s.replaceAll("_"," ").replace(/^./,a=>a.toUpperCase());
-const validRuns=()=>film().predictions.filter((_,i)=>+$("model").value===-1||Math.floor(i/3)===+$("model").value);
+const validRuns=()=>trials.filter(t=>["-1",t.mode,String(t.model)].includes(comparison.value));
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 function frame(){
  const [w,h]=film().image;
@@ -193,7 +209,7 @@ function draw(){
  $("visible").textContent=group.childElementCount+" shapes shown";hint();
 }
 function decisions(){
- const f=film(),runs=validRuns(),ref=f.reference;
+ const f=film(),selected=validRuns(),runs=selected.map(t=>f.predictions[t.id]),ref=f.reference;
  $("rows").replaceChildren();
  names.forEach((name,i)=>{
   const err=runs.filter(bits=>bits[i]!==ref[i]).length;
@@ -207,15 +223,20 @@ function decisions(){
  const exact=runs.filter(bits=>bits.every((v,i)=>v===ref[i])).length;
  $("caption").textContent=exact+" of "+runs.length+" runs matched all six decisions on film "+slot+". Errors count answers that differ from the reference.";
  let html='<div class="bits muted"><span>Model</span><span>Run 1</span><span>Run 2</span><span>Run 3</span></div>';
- models.forEach((name,j)=>{
-  if(+$("model").value>=0&&+$("model").value!==j)return;
-  html+='<div class="bits"><span>'+name+'</span>';
-  for(const bits of f.predictions.slice(j*3,j*3+3)){
-   html+='<span>'+bits.map((v,i)=>'<b class="'+(v!==ref[i]?"bad":"")+'" title="'+names[i]+', reference '+ref[i]+'">'+v+'</b>').join("")+'</span>';
+ for(const [mode,label] of modes){
+  const set=selected.filter(t=>t.mode===mode);
+  if(!set.length)continue;
+  html+='<div class="mode">'+label+'</div>';
+  for(const t of set){
+   if(t.run===1)html+='<div class="bits"><span>'+t.name+'</span>';
+   const bits=f.predictions[t.id];
+   const title=t.name+", run "+t.run+" · "+t.correct+"/30 correct · "+t.exact+"/5 exact films · "+t.calls+" tool calls";
+   html+='<a href="'+t.href+'" target="_blank" rel="noopener" title="'+title+'" aria-label="'+title+', film '+slot+': '+bits.join(" ")+'. Open trajectory in a new tab">'+
+    bits.map((v,i)=>'<b class="'+(v!==ref[i]?"bad":"")+'">'+v+'</b>').join("")+'</a>';
+   if(t.run===3)html+="</div>";
   }
-  html+="</div>";
- });
- $("matrix").innerHTML=html+'<p>Digits follow the finding order above. Amber marks disagreements.</p>';
+ }
+ $("matrix").innerHTML=html+'<p>Digits follow the finding order above. Amber marks disagreements. Select an answer to open its trajectory (JSON) in a new tab.</p>';
 }
 function select(s){
  slot=s;const f=film(),[w,h]=f.image;

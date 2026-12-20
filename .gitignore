@@ -1,9 +1,11 @@
 # Private assets belong outside this repository.
 *.png
+!/trajectories/gpt-6*-astra/0[123]/agent/images/codex_*.png
 !/docs/viewer-preview.png
 !/tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/data/*.png
 *.jpg
 *.jpeg
+!/trajectories/gpt-6*-astra/0[123]/agent/images/codex_*.jp*g
 *.dcm
 *.whl
 !/tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/wheels/*.whl
@@ -32,6 +34,7 @@
 **/tests/key.json
 !/tasks/mathematical-sciences/statistics/panoramic-dental-screening/tests/key.json
 **/predictions.json
+!/trajectories/*/0[123]/artifacts/app/output/predictions.json
 **/jobs/
 **/runs/
 **/private/

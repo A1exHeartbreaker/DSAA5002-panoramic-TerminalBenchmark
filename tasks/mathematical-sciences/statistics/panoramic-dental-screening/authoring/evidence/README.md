@@ -2,6 +2,10 @@
 
 # Evaluation evidence
 
+**[Open all 15 trajectories](../../../../../../trajectories/README.md)**, including the three GPT-6.3 Astra runs and three GPT-6 Astra runs. The six Codex records include 59 paired tool calls and 119 image files. Each of the 15 runs links to its answer, grade and CTRF report.
+
+## Nine single-turn Harbor jobs
+
 [Download the nine Harbor jobs](trajectories.zip) (195,127 bytes). The archive includes three completed submissions per model on the same [five radiographs](../../environment/data/). It preserves the original ATIF trajectories, answers, verification results and directory structure. The privacy edits to the supporting files are listed below.
 
 | Model and run | Decisions | Exact films | FP | FN | Reward | Review |

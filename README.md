@@ -4,7 +4,7 @@
 
 Can general-purpose multimodal models and agents identify which dental findings are present on a panoramic radiograph without missing a finding or reporting one that is absent?
 
-[Task instructions](tasks/mathematical-sciences/statistics/panoramic-dental-screening/instruction.md) · [Author report](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/README.md) · [Results](docs/RESULTS.md) · [Evidence](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/README.md) · [Harbor analysis](docs/ANALYSIS.md) · [Validation](docs/VALIDATION.md)
+[**All 15 trajectories**](trajectories/README.md) · [Task instructions](tasks/mathematical-sciences/statistics/panoramic-dental-screening/instruction.md) · [Author report](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/README.md) · [Results](docs/RESULTS.md) · [Evidence](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/README.md) · [Harbor analysis](docs/ANALYSIS.md) · [Validation](docs/VALIDATION.md)
 
 ## Clinical background
 
@@ -26,17 +26,29 @@ This benchmark tests how well general-purpose models and agents handle this part
 
 All five models saw the same five radiographs. The two GPT models used Codex CLI with medium reasoning and could crop images or adjust contrast. The other three models answered in one turn. These differences limit direct comparisons across interfaces.
 
-We ran GPT-6.3 Astra after [Claude Opus 5.5 timed out](docs/RESULTS.md#claude-opus-55). Claude returned no answer, so it has no score. The [full results](docs/RESULTS.md) cover all 15 completed runs. The [trajectory archive](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/README.md) and offline viewer cover the nine single-turn runs.
+We ran GPT-6.3 Astra after [Claude Opus 5.5 timed out](docs/RESULTS.md#claude-opus-55). Claude returned no answer, so it has no score. The [full results](docs/RESULTS.md) cover all 15 completed runs. The [trajectory index](trajectories/README.md) links every original ATIF file, submitted answer and verifier result.
+
+## Trajectories
+
+| Model | Open a Harbor trajectory |
+|---|---|
+| **GPT-6.3 Astra** | [Run 1](trajectories/gpt-6.3-astra/01/agent/trajectory.json) · [Run 2](trajectories/gpt-6.3-astra/02/agent/trajectory.json) · [Run 3](trajectories/gpt-6.3-astra/03/agent/trajectory.json) |
+| **GPT-6 Astra** | [Run 1](trajectories/gpt-6-astra/01/agent/trajectory.json) · [Run 2](trajectories/gpt-6-astra/02/agent/trajectory.json) · [Run 3](trajectories/gpt-6-astra/03/agent/trajectory.json) |
+| **DeepSeek V4.1 Flash** | [Run 1](trajectories/deepseek-v4.1-flash/01/agent/trajectory.json) · [Run 2](trajectories/deepseek-v4.1-flash/02/agent/trajectory.json) · [Run 3](trajectories/deepseek-v4.1-flash/03/agent/trajectory.json) |
+| **HY-4** | [Run 1](trajectories/hy4/01/agent/trajectory.json) · [Run 2](trajectories/hy4/02/agent/trajectory.json) · [Run 3](trajectories/hy4/03/agent/trajectory.json) |
+| **Qwen3.8-Max** | [Run 1](trajectories/qwen3.8-max/01/agent/trajectory.json) · [Run 2](trajectories/qwen3.8-max/02/agent/trajectory.json) · [Run 3](trajectories/qwen3.8-max/03/agent/trajectory.json) |
+
+Look under `steps` for tool calls and observations. For each Codex run, the adjacent `images/` folder contains its referenced crops and views. The [index](trajectories/README.md) links the predictions, grades and image folders directly.
 
 ## For the reviewer
 
 This submission contains **one [Harbor task](tasks/mathematical-sciences/statistics/panoramic-dental-screening/README.md)**. The [course checklist](docs/VALIDATION.md#course-submission-checklist) maps each required file to its location and separates local checks from course grading.
 
-Download or clone the repository, then open **[viewer.html](viewer.html)** locally. GitHub shows the HTML source in the browser. The offline page lets you switch films, toggle annotations, zoom and compare the three single-turn models against the reference. It loads local files only.
+Download or clone the repository, then open **[viewer.html](viewer.html)** locally. GitHub shows the HTML source in the browser. The offline page lets you switch films, toggle annotations, zoom and compare all five models against the reference. It loads local files only.
 
 [![Offline review page with the first radiograph, annotation overlays and model disagreements](docs/viewer-preview.png)](viewer.html)
 
-The [five masked images](tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/data/), [de-identified annotation records](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/provenance/annotations/README.md), [specialist code](tasks/mathematical-sciences/statistics/panoramic-dental-screening/solution/), [verifier](tasks/mathematical-sciences/statistics/panoramic-dental-screening/tests/), and [trajectory archive](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/trajectories.zip) are included. The two largest binaries each use five regular Git files. No Git LFS, model download, API key or GPU is needed for local verification.
+The [five masked images](tasks/mathematical-sciences/statistics/panoramic-dental-screening/environment/data/), [de-identified annotation records](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/provenance/annotations/README.md), [specialist code](tasks/mathematical-sciences/statistics/panoramic-dental-screening/solution/), [verifier](tasks/mathematical-sciences/statistics/panoramic-dental-screening/tests/), and [nine single-turn job records](tasks/mathematical-sciences/statistics/panoramic-dental-screening/authoring/evidence/trajectories.zip) are included. The two largest binaries each use five regular Git files. No Git LFS, model download, API key or GPU is needed for local verification.
 
 **This is an open review package.** It reveals the answers. For an independent run, give the solver only the task instructions and environment. Keep it offline and do not mount the checkout, reviewer page, tests, solution, prior runs or annotations. A previously exposed question cannot serve as a fresh blind trial.
 
@@ -60,7 +72,7 @@ From the repository root, use Python 3.11 or newer. This first command uses only
 python -B tools/review.py
 ```
 
-It verifies the 37 historical task files, both split binaries, five PNGs, all 96 annotation records, 30 derived labels and 168 archive members. It regrades the nine archived single-turn submissions, then checks 30 one-bit errors on an independent synthetic fixture.
+It verifies the 37 historical task files, both split binaries, five PNGs, all 96 annotation records, 30 derived labels and 168 archive members. It regrades all 15 submissions, checks 59 tool calls and their paired observations, verifies 119 image files and tests 30 one-bit errors on an independent synthetic fixture.
 
 To run the **real CPU oracle and nop**, use a Linux x86-64 host or WSL2 with Docker Compose, Harbor 0.27.0 and Python 3.12. The pinned base image must be available locally or reachable for the first build. The local adapter checks that both runtime containers have no network access. Use a fresh output directory on each run.
 

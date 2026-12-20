@@ -1,0 +1,60 @@
+# Q07 · Panoramic screening
+
+**DSAA 5002 Bonus Project** · YanboHE · HKUST(GZ) · Medical image data mining
+
+Can a general multimodal agent recover six findings across five panoramic radiographs without missing or adding a single finding? On this selected question, **0 of 9 completed single-turn trials passed**, although the models matched 203 of the 270 individual decisions. Caries and periapical lesions accounted for 51 of the 67 disagreements.
+
+[Task instructions](tasks/mathematical-sciences/statistics/panoramic-screening-q07/instruction.md) · [Author report](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/README.md) · [Results](docs/RESULTS.md) · [Evidence](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/README.md) · [Harbor analysis](docs/ANALYSIS.md) · [Validation](docs/VALIDATION.md)
+
+## For the reviewer
+
+Download or clone the repository, then open **[viewer.html](viewer.html)** locally. GitHub shows the HTML source in the browser. The offline page lets you switch films, toggle annotations, zoom and compare each model's answers against the reference. It loads local files only.
+
+[![Offline review page with the first radiograph, annotation overlays and model disagreements](docs/viewer-preview.png)](viewer.html)
+
+The [five masked images](tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/data/), [de-identified annotation records](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/annotations/README.md), [specialist code](tasks/mathematical-sciences/statistics/panoramic-screening-q07/solution/), [verifier](tasks/mathematical-sciences/statistics/panoramic-screening-q07/tests/), and [trajectory archive](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/trajectories.zip) are included. The two largest binaries each use five regular Git files. No Git LFS, model download, API key or GPU is needed for local verification.
+
+**This is an open review package.** It reveals the answers. For an independent run, give the solver only the task instructions and environment. Keep it offline and do not mount the checkout, reviewer page, tests, solution, prior runs or annotations. A previously exposed question cannot serve as a fresh blind trial.
+
+## What the task measures
+
+Each image gets a vector of six integers, ordered as caries, periapical lesion, direct coronal filling, root canal treatment, implant and missing tooth. The verifier awards one point only for a valid submission matching all 30 decisions. A model may classify most decisions correctly yet fail the question.
+
+| System | Correct decisions per run | Exact task passes |
+|---|---|---:|
+| DeepSeek V4.1 Flash | 24, 21, 22 | 0/3 |
+| HY-4 | 22, 21, 20 | 0/3 |
+| Qwen3.8-Max | 24, 25, 24 | 0/3 |
+| OralXrays-9-G specialist | 30 | 1/1 |
+| Harbor nop | No file | 0/1 |
+
+The three general models received the same images together and answered once per trial. The table excludes six disconnected attempts. The [full results](docs/RESULTS.md) separate these trials from the earlier interactive Codex CLI runs.
+
+**Why the specialist result needs caution.** The team selected images where its detector already agreed with the reference. An earlier Astra survey also informed the selection of Q07. The cohort is five films repeated across trials. This supports a focused error analysis, with no population-level clinical accuracy or general model ranking implied. See the [selection protocol](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/README.md).
+
+## Reproduce the checks
+
+From the repository root, use Python 3.11 or newer. This first command uses only the standard library and never calls a model service.
+
+```bash
+python -B tools/review.py
+```
+
+It verifies the 37 historical task files, both split binaries, five PNGs, all 96 annotation records, 30 derived labels and 168 archive members. It regrades the nine actual submissions, then checks 30 one-bit errors on an independent synthetic fixture.
+
+To run the **real CPU oracle and nop**, use a Linux x86-64 host or WSL2 with Docker Compose, Harbor 0.27.0 and Python 3.12. The pinned base image must be available locally or reachable for the first build. The local adapter checks that both runtime containers have no network access. Use a fresh output directory on each run.
+
+```bash
+T=tasks/mathematical-sciences/statistics/panoramic-screening-q07
+bash tools/run_checks.sh "$T" ../q07-jobs
+```
+
+For a fast, non-medical smoke test, run `python -B tools/make_demo.py`. For the historical task and the course checks see [reproduction details](docs/VALIDATION.md).
+
+## Reading the evidence
+
+- [Nine per-trial reviews](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/failure_analysis/) and [trial table](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/evidence/runs.csv)
+- [Annotation conventions and coordinate mapping](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/provenance/annotations/README.md) and [shortcut audit](tasks/mathematical-sciences/statistics/panoramic-screening-q07/authoring/reward_hacking.md)
+- [Data scope, model notices and disclosure](docs/DATA.md)
+
+This repository is a course research artifact for review, with no clinical use intended. Independent assessment is at the discretion of the course team.

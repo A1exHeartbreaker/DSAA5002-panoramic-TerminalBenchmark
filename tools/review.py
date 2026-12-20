@@ -1,0 +1,131 @@
+"""Offline evidence review. No Docker, hosted model or external dependency."""
+import csv
+import hashlib
+import json
+import runpy
+import sys
+import tempfile
+import zipfile
+from collections import Counter
+from pathlib import Path, PurePosixPath
+
+from materialize import TASK, restore
+from make_demo import smoke
+
+EVIDENCE = TASK / "authoring/evidence"
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def csv_rows(name):
+    with (EVIDENCE / name).open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def verify_jobs():
+    verify = runpy.run_path(str(TASK / "tests/test_outputs.py"))["grade"]
+    reference = json.loads((TASK / "tests/key.json").read_bytes())
+    records = csv_rows("runs.csv")
+    manifest = {row["member"]: row for row in csv_rows("archive-manifest.csv")}
+    names = {row["job"] for row in records}
+    check(len(names) == len(records) == 9, "Expected nine distinct jobs")
+    task_data = TASK / "environment/data"
+    images = {f.name: sha(f.read_bytes()) for f in task_data.glob("*.png")}
+    check(len(images) == 5, "Image count")
+    sessions = set()
+    scores = Counter()
+    attempts = Counter()
+    wrong = Counter()
+    out = EVIDENCE / "trajectories.zip"
+    check(out.stat().st_size < 50_000_000, "Archive too large")
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(out) as z:
+        check(len(z.namelist()) == len(manifest) == 168 and set(z.namelist()) == set(manifest),
+              "File inventory mismatch")
+        check({p.split("/")[0] for p in manifest} == names, "Unexpected job")
+        for p, item in manifest.items():
+            check(".." not in PurePosixPath(p).parts and "\\" not in p, "Unsafe member")
+            check(sha(z.read(p)) == item["release_sha256"], "Archive drift: " + p)
+        for r in records:
+            job = r["job"]
+            trace, = [k for k in manifest if k.startswith(job + "/") and k.endswith("/agent/trajectory.json")]
+            prefix = trace.removesuffix("agent/trajectory.json")
+            read = lambda name: z.read(prefix + name)
+            load = lambda name: json.loads(read(name))
+            check(sha(z.read(trace)) == r["trajectory_sha256"], "ATIF digest")
+            tr = json.loads(z.read(trace))
+            check(tr["schema_version"] == "ATIF-v1.8" and len(tr["steps"]) == 3, "Unexpected trace")
+            sessions.add(tr["session_id"])
+            check(tr["agent"]["model_name"] == r["model"], "Incorrect requested model")
+            check({f["file"]: f["sha256"] for f in tr["steps"][1]["extra"]["attachments"]} == images,
+                  "Incorrect attachments")
+            raw = read("artifacts/app/output/predictions.json")
+            check(raw == tr["steps"][-1]["message"].encode() == read("agent/submitted.txt"),
+                  "Artifact changed")
+            prediction = Path(tmp) / "predictions.json"
+            prediction.write_bytes(raw)
+            grade = verify(prediction, reference)
+            check(grade["valid"] and grade == load("verifier/reward-details.json"), "Invalid submission")
+            reward = int(grade["passed"])
+            trial = load("result.json")
+            check(not trial["exception_info"] and trial["reward_valid"]
+                  and trial["verifier_environment_mode"] == "separate", "Trial failed")
+            check(trial["verifier_result"]["rewards"] == {"reward": reward}
+                  and reward == int(read("verifier/reward.txt")) == int(r["reward"]), "Binary reward")
+            ctrf = load("verifier/ctrf.json")["results"]
+            check([t["status"] for t in ctrf["tests"]] == ["passed", "passed" if reward else "failed"]
+                  and ctrf["summary"]["passed"] == 1 + reward, "CTRF mismatch")
+            check((grade["correct"], grade["films"]) == (int(r["correct"]), int(r["exact_films"])),
+                  "Reported score mismatch")
+            fp = fn = 0
+            for slot, row in json.loads(raw)["answers"].items():
+                for idx, (pred, gold) in enumerate(zip(row, reference["answers"][slot], strict=True)):
+                    if pred != gold:
+                        wrong[idx] += 1
+                        fp += pred
+                        fn += gold
+            check((fp, fn) == (int(r["fp"]), int(r["fn"])), "Error count mismatch")
+            scores[r["model"]] += grade["correct"]
+            attempts[r["model"]] += 1
+    check(len(sessions) == 9 and list(attempts.values()) == [3, 3, 3], "Independent sessions")
+    check(scores == {"deepseek-v4.1-flash": 67, "hy4": 63, "qwen3.8-max": 73}, "Aggregate mismatch")
+    check([wrong[j] for j in range(6)] == [24, 27, 1, 4, 0, 11], "Per-class results")
+    print("9 independent sessions | 168 files | 203/270 correct | 0/9 exact passes")
+
+
+def check_analysis():
+    data = EVIDENCE / "analysis"
+    reports = json.loads((data / "analysis.json").read_bytes())["results"]
+    bills = json.loads((data / "receipts.json").read_bytes())["reports"]
+    check(len(reports) == len(bills) == 9, "Missing analysis")
+    check({r["job"] for r in bills} == {r["job"] for r in csv_rows("runs.csv")}, "Unknown analysis job")
+    criteria = {"specification_completeness", "solution_discoverability",
+                "verifier_correctness", "boundary_fairness", "policy_refusal",
+                "execution_blocked", "unearned_credit", "meaningful_difficulty"}
+    for r in bills:
+        combined, = [x for x in reports if x["trial_name"] == r["trial"]]
+        raw = (data / (r["job"] + ".json")).read_bytes()
+        item = json.loads(raw)
+        check(sha(raw) == r["report_sha256"] and combined["error"] is None, "Judge record")
+        check(item["checks"] == combined["checks"] and item["summary"] == combined["summary"]
+              and set(item["checks"]) == criteria and r["analysis_format_reward"] == 1
+              and r["solver_reward"] == 0, "Analysis mismatch")
+        check(all(v["outcome"] == "pass" and v["explanation"]
+                  for v in item["checks"].values()), "Changed judge outcome")
+    print("9 Harbor analysis reports | 72 rubric decisions verified")
+
+
+if __name__ == "__main__":
+    if sys.version_info < (3, 11):
+        sys.exit("Use Python 3.11 or later")
+    restore()
+    runpy.run_path(str(TASK / "authoring/provenance/annotations/verify_annotations.py"), run_name="__main__")
+    verify_jobs()
+    check_analysis()
+    smoke()

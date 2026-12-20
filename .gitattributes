@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.whl binary
+*.split?? binary
+*.png binary
+*.zip binary
+# The historical Windows JSON files are part of the original byte-level seal.
+tasks/mathematical-sciences/statistics/panoramic-screening-q07/environment/data/case.json -text whitespace=cr-at-eol
+tasks/mathematical-sciences/statistics/panoramic-screening-q07/tests/key.json -text whitespace=cr-at-eol
+tasks/mathematical-sciences/statistics/panoramic-screening-q07/solution/model.json -text whitespace=cr-at-eol

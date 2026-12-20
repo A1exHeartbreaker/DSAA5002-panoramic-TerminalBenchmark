@@ -1,0 +1,167 @@
+{
+  "harbor": "0.27.0",
+  "records": [
+    {
+      "package": "demo-isolated",
+      "role": "oracle",
+      "check_mode": "separate",
+      "reward": 1.0,
+      "detail": {
+        "valid": true,
+        "passed": true,
+        "correct": 30,
+        "films": 5,
+        "reason": "pass"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "passed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "passed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "a451f6c1cb6d20bd8d31aecf7b5c496df50501cf9d8029eb4baea07d030c614f",
+      "elapsed_seconds": 18.29
+    },
+    {
+      "package": "demo-isolated",
+      "role": "nop",
+      "check_mode": "separate",
+      "reward": 0.0,
+      "detail": {
+        "valid": false,
+        "passed": false,
+        "correct": null,
+        "films": null,
+        "reason": "missing artifact"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "failed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "failed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "a451f6c1cb6d20bd8d31aecf7b5c496df50501cf9d8029eb4baea07d030c614f",
+      "elapsed_seconds": 16.67
+    },
+    {
+      "package": "real-isolated",
+      "role": "oracle",
+      "check_mode": "separate",
+      "reward": 1.0,
+      "detail": {
+        "valid": true,
+        "passed": true,
+        "correct": 30,
+        "films": 5,
+        "reason": "pass"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "passed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "passed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "a9df03c3142b311b32ee1e966b3e2f61552d20962555057b1aaaf301af6d2be4",
+      "elapsed_seconds": 93.84
+    },
+    {
+      "package": "real-isolated",
+      "role": "nop",
+      "check_mode": "separate",
+      "reward": 0.0,
+      "detail": {
+        "valid": false,
+        "passed": false,
+        "correct": null,
+        "films": null,
+        "reason": "missing artifact"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "failed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "failed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "a9df03c3142b311b32ee1e966b3e2f61552d20962555057b1aaaf301af6d2be4",
+      "elapsed_seconds": 18.15
+    },
+    {
+      "package": "split-isolated",
+      "role": "oracle",
+      "check_mode": "separate",
+      "reward": 1.0,
+      "detail": {
+        "valid": true,
+        "passed": true,
+        "correct": 30,
+        "films": 5,
+        "reason": "pass"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "passed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "passed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "8c0f7276e88cf1965668c813601537e3ff6eb4fda4915bf59708b0347b052a89",
+      "elapsed_seconds": 142.2
+    },
+    {
+      "package": "split-isolated",
+      "role": "nop",
+      "check_mode": "separate",
+      "reward": 0.0,
+      "detail": {
+        "valid": false,
+        "passed": false,
+        "correct": null,
+        "films": null,
+        "reason": "missing artifact"
+      },
+      "tests": [
+        {
+          "name": "Five valid binary vectors",
+          "status": "failed",
+          "duration": 0
+        },
+        {
+          "name": "All 30 decisions correct",
+          "status": "failed",
+          "duration": 0
+        }
+      ],
+      "task_checksum": "5cec05cbd74e3beffaef0bd2545cd63290e7971ab287581c1db34be9e215e7ac",
+      "elapsed_seconds": 26.68
+    }
+  ]
+}

@@ -16,13 +16,13 @@ This benchmark tests how well general-purpose models and agents handle this part
 
 **GPT-6.3 Astra came closest to a full pass, matching 28 of 30 decisions in its best run.** Across three runs, GPT-6.3 Astra matched **81/90 (90.0%)** and GPT-6 Astra matched **71/90 (78.9%)**. None of the five models reached 30/30 in any of the 15 completed runs.
 
-| Model | Interface | Correct per run (out of 30) | Agreement | Full passes |
-|---|---|---|---:|---:|
-| **GPT-6.3 Astra** | Codex CLI | **28, 27, 26** | **90.0%** | 0/3 |
-| **GPT-6 Astra** | Codex CLI | **23, 23, 25** | **78.9%** | 0/3 |
-| DeepSeek V4.1 Flash | Single turn | 24, 21, 22 | 74.4% | 0/3 |
-| HY-4 | Single turn | 22, 21, 20 | 70.0% | 0/3 |
-| Qwen3.8-Max | Single turn | 24, 25, 24 | 81.1% | 0/3 |
+| Model | Full passes |
+|---|---:|
+| **GPT-6.3 Astra** | 0/3 |
+| **GPT-6 Astra** | 0/3 |
+| DeepSeek V4.1 Flash | 0/3 |
+| HY-4 | 0/3 |
+| Qwen3.8-Max | 0/3 |
 
 All five models saw the same five radiographs. The two GPT models used Codex CLI with medium reasoning and could crop images or adjust contrast. The other three models answered in one turn. These differences limit direct comparisons across interfaces.
 
